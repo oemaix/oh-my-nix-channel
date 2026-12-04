@@ -22,16 +22,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "hylki";
-  version = "1.48.1";
+  version = "1.50.1";
 
   src = fetchFromGitHub {
     owner = "hyprlab";
     repo = "hylki";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-AXxpxkDqaUuOzE3kWU5BZb/mtfeMEanmjh8lMLbgr7E=";
+    hash = "sha256-WKVBWaM1CFG4+OYIt4XBkgXpfEwboJH8D7m2AIsYgvA=";
   };
 
-  cargoHash = "sha256-F1ndqkcH/sbXQ8xTGddGyFlngUApRDaTWInOoYwSkE4=";
+  cargoHash = "sha256-gVtAc6JRoozK8VjrjPT0y44R/8vMgLnVt2AAOIgKfr8=";
 
   nativeBuildInputs = [
     pkg-config
@@ -85,6 +85,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
       $out/share/icons/hicolor/512x512/apps/co.hyprlab.Hylki.png
     install -Dm644 data/icons/hicolor/scalable/apps/co.hyprlab.Hylki.svg \
       $out/share/icons/hicolor/scalable/apps/co.hyprlab.Hylki.svg
+    install -Dm644 data/icons/hicolor/symbolic/apps/co.hyprlab.Hylki-symbolic.svg \
+      $out/share/icons/hicolor/symbolic/apps/co.hyprlab.Hylki-symbolic.svg
 
     install -d $out/share/applications
     msgfmt --desktop --template=data/co.hyprlab.Hylki.desktop -d po \
