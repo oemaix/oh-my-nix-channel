@@ -51,8 +51,13 @@
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
 
-      # Build every package of this repo on `nix flake check`.
-      checks = forAllSystems (system: self.packages.${system});
+      # Build every package except the Kodi GBM players. Those are large
+      # source builds (Kodi plus a private FFmpeg) and are not part of CI.
+      # Build one with `nix build .#kodi-gbm-vaapi` on x86_64-linux, or
+      # `nix build .#kodi-gbm-request` / `.#kodi-gbm-amlogic` on aarch64-linux.
+      checks = forAllSystems (
+        system: lib.filterAttrs (name: _pkg: !(lib.hasPrefix "kodi-gbm-" name)) self.packages.${system}
+      );
 
       devShells = forAllSystems (
         system:

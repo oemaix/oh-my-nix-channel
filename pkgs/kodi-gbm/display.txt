@@ -1,0 +1,105 @@
+Kodi GBM @variant@
+====================
+
+Kodi @kodi@, FFmpeg @ffmpeg@.
+LibreELEC commit: @libreelec@
+chewitt commit: @chewitt@
+
+Windowing is GBM and the renderer is OpenGL ES. X11 and Wayland are not
+built. The program refuses to start when DISPLAY or WAYLAND_DISPLAY is
+set, so the launcher clears both.
+
+The profile is writable. The launcher exports KODI_DATA to the path it
+uses: the existing KODI_DATA, otherwise $HOME/.kodi, otherwise /root/.kodi
+when HOME is unset. The install prefix is not written. KODI_HOME is the
+read-only install and is not the profile. A new guisettings.xml is mode
+0644; an existing file keeps its mode. The launcher replaces only connector and mode settings that are direct
+child elements. A comment is left unchanged, even when it looks like a
+setting. It refuses to start when a connector or mode was requested and
+the file is not well-formed XML, is not UTF-8, has no settings root, or
+has a settings version that is not an integer from 0 through 4. A
+refused file is left as it was. Versions 0 through 3, and a file with
+no version attribute, stay as they are so Kodi can migrate them.
+Version 4 is kept. A new file is settings version 4.
+
+Kodi is linked against nixpkgs Python 3.14 (3.14.7 on the nixpkgs revision
+this package was written for). The interpreter stays in the runtime closure
+because Kodi embeds Python and the launcher uses it to write the profile. It
+is not a compiler or a development toolchain.
+
+Connector and mode
+------------------
+
+Pass them to the launcher. A flag overrides the matching environment
+variable. The package does not read janus.* options.
+
+    kodi-gbm --connector hdmi --mode 1920x1080@60
+    kodi-gbm --connector vga
+
+    KODI_GBM_CONNECTOR=hdmi1 KODI_GBM_MODE=1280x720@50 kodi-gbm
+
+--connector accepts hdmi, hdmi0, hdmi1, hdmi2, vga, vga0, dp, dp0, dp1,
+or a DRM connector name that already contains a hyphen (HDMI-A-1, VGA-1,
+DP-1). The DRM name uses only letters, digits, and hyphens, and it does
+not start with a hyphen, so a flag such as --version is not stored as a
+monitor. The short names are written as videoscreen.monitor:
+
+    hdmi, hdmi0    HDMI-A-1
+    hdmi1          HDMI-A-2
+    hdmi2          HDMI-A-3
+    vga, vga0      VGA-1
+    dp, dp0        DP-1
+    dp1            DP-2
+
+--mode is WIDTHxHEIGHT@RATE with an integer hertz. Width and height are
+0..99999 and the rate is 0..999, which is what fits in Kodi's packed
+videoscreen.screenmode. A leading zero is the same integer, not an octal
+number. 1920x1080@60 becomes 0192001080060.00000pstd. When a connector is
+set and the mode is omitted, screenmode is DESKTOP and the sink EDID
+chooses the mode. When neither a connector nor a mode is given, the
+profile is left untouched. --version and --help never write the profile.
+An empty --connector or --mode is an error and does not clear the
+matching environment variable. A lone -- ends launcher options, so a
+later argument that looks like --mode is a file name. Other arguments,
+including paths that contain spaces, are passed through unchanged.
+
+kodi and kodi-gbm are this launcher. It execs $prefix/lib/kodi/kodi-gbm.
+$prefix/bin/.kodi-unwrapped is the upstream shell script. When the GBM
+binary exits 65, the launcher starts it again after one second, at most
+five times, and then exits 65. kodi-standalone execs the launcher with
+--standalone and keeps its arguments intact. That final 65 stops the
+standalone loop.
+
+KODI_AE_SINK=ALSA is passed as --audio-backend=alsa. Pulse, PipeWire, OSS,
+sndio, and ALSA+PULSE are not built, so any other value is not passed and
+the player uses ALSA. KODI_GL_INTERFACE=EGL and EGL_PB are passed. GLX is
+not built and is not passed.
+
+Decode
+------
+
+vaapi uses stock FFmpeg with VAAPI and neither the request patches nor
+the Amlogic fork.
+
+request uses stock FFmpeg plus the LibreELEC patches libreelec/0001,
+v4l2-request 0001 through 0003, and v4l2-drmprime. That series carries
+the stateless hwaccels and exports DRM_PRIME from the stateful mem2mem
+decoder. The Pi HEVC column formats are compiled in from the Raspberry
+Pi fourccs (NV12MT_COL128 / NV12MT_10_COL128), because the LibreELEC
+patch only enables them when the kernel headers define those macros and
+nixpkgs linux-headers 7.1 does not. The downstream LibreELEC rpi patch
+is a different tree and is not applied, so one build covers mainline
+rpivid and mainline rkvdec. A runtime failure on RK3399 that comes from
+those Pi formats has to split this output; it is not papered over with
+a kernel patch.
+
+amlogic uses the pinned chewitt tree and no LibreELEC patches. That
+commit's DRM_PRIME output is the stateless V4L2 request hwaccel. Its
+stateful h264_v4l2m2m wrapper returns the driver's capture pixel format
+and does not export DRM_PRIME. The LibreELEC v4l2-drmprime series does
+not apply on this commit. Mainline meson-vdec is stateful, so zero-copy
+DRM_PRIME for H.264 on those boards needs a newer chewitt commit or a
+rebased patch. Playback can still use the stateful decoder and a copy.
+
+Software decode is the fallback when a decoder node is missing. The
+dav1d patch keeps that fallback from stalling.

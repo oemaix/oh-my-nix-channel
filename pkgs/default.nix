@@ -7,6 +7,9 @@ let
 in
 {
   deepl-linux-electron = pkgs.callPackage ./deepl-linux-electron { };
+  kodi-gbm-amlogic = pkgs.callPackage ./kodi-gbm { variant = "amlogic"; };
+  kodi-gbm-request = pkgs.callPackage ./kodi-gbm { variant = "request"; };
+  kodi-gbm-vaapi = pkgs.callPackage ./kodi-gbm { variant = "vaapi"; };
   digital-paper-companion = pkgs.callPackage ./digital-paper-companion { };
   dl-desktop = pkgs.callPackage ./dl-desktop { };
   lv-desktop = pkgs.callPackage ./lv-desktop { };

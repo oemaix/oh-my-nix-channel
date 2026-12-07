@@ -8,6 +8,9 @@ standalone overlay. Works with and without flakes.
 | Attribute | Description | Platforms | License |
 |---|---|---|---|
 | `deepl-linux-electron` | Unofficial DeepL translator desktop client | x86_64-linux | MIT |
+| `kodi-gbm-vaapi` | Kodi 22 GBM/GLES with VAAPI | x86_64-linux | GPL-2.0-or-later / GPL-3.0-or-later |
+| `kodi-gbm-request` | Kodi 22 GBM/GLES with V4L2 request decode | aarch64-linux, armv7l-linux | GPL-2.0-or-later / GPL-3.0-or-later |
+| `kodi-gbm-amlogic` | Kodi 22 GBM/GLES with the Amlogic FFmpeg fork | aarch64-linux | GPL-2.0-or-later / GPL-3.0-or-later |
 | `digital-paper-companion` | Companion for Sony Digital Paper and Fujitsu Quaderno | x86_64-linux | Apache-2.0 / MIT |
 | `dl-desktop` | Unofficial Duolingo desktop client | x86_64-linux, aarch64-linux | GPL-3.0-or-later |
 | `lv-desktop` | Unofficial Lingvist desktop client | x86_64-linux, aarch64-linux | GPL-3.0-only |
@@ -16,11 +19,49 @@ standalone overlay. Works with and without flakes.
 | `hylki` | GNOME-native email client (IMAP/SMTP, OAuth). `vireo` is the same package | linux | AGPL-3.0-or-later |
 | `zen-browser-app` | Firefox-based browser focused on privacy | x86_64-linux, aarch64-linux | MPL-2.0 |
 
-Most packages repackage official binary releases (AppImages). `hylki` and
-`dl-desktop` are built from source. `dl-desktop` runs on the nixpkgs Electron 43
+Most packages repackage official binary releases (AppImages). `hylki`,
+`dl-desktop`, and the `kodi-gbm-*` players are built from source. `dl-desktop` runs on the nixpkgs Electron 43
 binary (upstream still declares Electron 42, which nixpkgs marks EOL). Upstream renamed Hylki from Vireo; the `vireo` attribute
 still points at the same package. `zen-browser-app` carries the `-app` suffix so the overlay will
 not shadow a future `zen-browser` attribute in nixpkgs.
+
+### Kodi GBM
+
+Kodi 22 has no final release yet. The players are `22.0rc2-Piers` (the newest
+release candidate) linked to FFmpeg 9.0.2. `kodi-gbm-request` applies the
+LibreELEC V4L2 patches from `91d852da9f4331ff0c47e182dc6b44f7477c2f0a`, the last
+LibreELEC commit whose FFmpeg package is still 9.0.2. `kodi-gbm-amlogic` uses
+chewitt's `armsoc-9.0.2` tree at `ad8c2e36ee2d5a30442f6e4ca0e82df2622f8958` and
+does not apply those patches. `kodi-gbm-vaapi` is stock FFmpeg with VAAPI.
+Each install records the pins in `$out/share/doc/kodi-gbm/pins.txt`.
+
+The players link nixpkgs Python 3.14. Windowing is GBM and OpenGL ES. The launcher is `kodi-gbm` (also `kodi`).
+It clears `DISPLAY` and `WAYLAND_DISPLAY` and execs `lib/kodi/kodi-gbm`, so arguments keep their spaces.
+The profile is `KODI_DATA`, or `$HOME/.kodi`, or `/root/.kodi` when `HOME` is unset. The launcher exports
+that path as `KODI_DATA`. The install prefix is not written.
+
+```bash
+kodi-gbm --connector hdmi --mode 1920x1080@60
+kodi-gbm --connector vga
+KODI_GBM_CONNECTOR=hdmi1 KODI_GBM_MODE=1280x720@50 kodi-gbm
+```
+
+A flag overrides the matching environment variable. `--connector` accepts
+`hdmi`, `hdmi0`, `hdmi1`, `vga`, `dp`, or a DRM name such as `HDMI-A-1`.
+A DRM name does not start with a hyphen. An empty value is an error, and a
+lone `--` ends these options.
+`--mode` is `WIDTHxHEIGHT@RATE` with an integer hertz. Omitting the mode
+while setting a connector follows the sink EDID. Exit 65 restarts the
+player at most five times. The mapping and the Amlogic DRM_PRIME limitation
+are in `$out/share/doc/kodi-gbm/display.txt`.
+
+`nix flake check` does not build these players. On the matching system:
+
+```bash
+nix build .#kodi-gbm-vaapi
+nix build .#kodi-gbm-request
+nix build .#kodi-gbm-amlogic
+```
 
 ## Try a package without installing
 
@@ -178,7 +219,7 @@ pkgs/TEMPLATE.nix         starting point for a new package
 
 ```bash
 nix fmt <files>
-nix flake check    # builds every package
+nix flake check    # builds every package except kodi-gbm-*
 nix build .#<name>
 ```
 
