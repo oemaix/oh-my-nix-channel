@@ -6,6 +6,7 @@ let
   hylki = pkgs.callPackage ./vireo { };
 in
 {
+  chatbox = pkgs.callPackage ./chatbox { };
   deepl-linux-electron = pkgs.callPackage ./deepl-linux-electron { };
   kodi-gbm-amlogic = pkgs.callPackage ./kodi-gbm { variant = "amlogic"; };
   kodi-gbm-request = pkgs.callPackage ./kodi-gbm { variant = "request"; };

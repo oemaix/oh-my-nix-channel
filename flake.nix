@@ -24,7 +24,7 @@
         import nixpkgs {
           inherit system;
           overlays = [ self.overlays.default ];
-          # Some packages in this repo (msty-studio) are unfree.
+          # Some packages in this repo (chatbox, msty-studio) are unfree.
           config.allowUnfree = true;
         };
 

@@ -7,6 +7,7 @@ standalone overlay. Works with and without flakes.
 
 | Attribute | Description | Platforms | License |
 |---|---|---|---|
+| `chatbox` | AI client and smart assistant | x86_64-linux | unfree |
 | `deepl-linux-electron` | Unofficial DeepL translator desktop client | x86_64-linux | MIT |
 | `kodi-gbm-vaapi` | Kodi 22 GBM/GLES with VAAPI | x86_64-linux | GPL-2.0-or-later / GPL-3.0-or-later |
 | `kodi-gbm-request` | Kodi 22 GBM/GLES with V4L2 request decode | aarch64-linux, armv7l-linux | GPL-2.0-or-later / GPL-3.0-or-later |
@@ -21,7 +22,12 @@ standalone overlay. Works with and without flakes.
 
 Most packages repackage official binary releases (AppImages). `hylki`,
 `dl-desktop`, and the `kodi-gbm-*` players are built from source. `dl-desktop` runs on the nixpkgs Electron 43
-binary (upstream still declares Electron 42, which nixpkgs marks EOL). Upstream renamed Hylki from Vireo; the `vireo` attribute
+binary (upstream still declares Electron 42, which nixpkgs marks EOL). `chatbox` is the upstream AppImage 1.20.3 and still bundles Electron 26.
+Electron names the window `xyz.chatboxapp.app`, so the menu entry uses that desktop file and icon.
+The file `chatbox.desktop` is still installed for callers and hidden from the menu.
+Both entries omit upstream's `--no-sandbox`, so the Chromium sandbox stays on.
+The attribute is named `chatbox` so the overlay replaces the nixpkgs throw.
+Upstream renamed Hylki from Vireo; the `vireo` attribute
 still points at the same package. `zen-browser-app` carries the `-app` suffix so the overlay will
 not shadow a future `zen-browser` attribute in nixpkgs.
 
@@ -165,9 +171,9 @@ nix-env -f '<oh-my-nix>' -iA notion-electron
 
 ## Unfree packages
 
-`msty-studio` is proprietary.
+`chatbox` and `msty-studio` are proprietary.
 
-- `nix run github:oemaix/oh-my-nix-channel#msty-studio` works out of the box
+- `nix run github:oemaix/oh-my-nix-channel#chatbox` and `#msty-studio` work out of the box
   (the flake's own package set allows unfree).
 - As an overlay user you need `nixpkgs.config.allowUnfree = true;`
   (or `NIXPKGS_ALLOW_UNFREE=1` for `nix-env`/`nix-shell`).
