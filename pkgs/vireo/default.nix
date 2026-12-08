@@ -13,6 +13,7 @@
   glib-networking,
   gst_all_1,
   openssl,
+  sqlcipher,
   libsecret,
   poppler,
   dbus,
@@ -49,6 +50,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     glib
     glib-networking
     openssl
+    # bundled-sqlcipher looks up libsqlcipher once Nixpkgs disables the amalgamation.
+    sqlcipher
     libsecret
     poppler
     dbus
