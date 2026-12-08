@@ -21,7 +21,16 @@
   "customizations": {
     "vscode": {
       "extensions": [],
-      "settings": {}
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "nix develop",
+        "terminal.integrated.profiles.linux": {
+          "nix develop": {
+            "path": "/bin/bash",
+            "args": ["-c", "exec /usr/local/bin/nix develop"],
+            "overrideName": true
+          }
+        }
+      }
     }
   }
 }

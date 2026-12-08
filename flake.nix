@@ -66,7 +66,10 @@
         in
         {
           default = pkgs.mkShell {
-            packages = [ pkgs.nixfmt ];
+            packages = [
+              pkgs.gh
+              pkgs.nixfmt
+            ];
           };
         }
       );
