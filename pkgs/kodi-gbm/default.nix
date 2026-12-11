@@ -272,6 +272,15 @@ stdenv.mkDerivation (finalAttrs: {
     }"
   ];
 
+  # The cross pkg-config wrapper is installed only as ${targetPrefix}pkg-config.
+  # Kodi's FindPkgConfig searches for pkg-config. A miss makes configure
+  # download pkgconf from mirrors.kodi.tv.
+  preConfigure = lib.optionalString (stdenv.hostPlatform != stdenv.buildPlatform) ''
+    mkdir -p "$TMPDIR/pkg-config-bin"
+    ln -sf "$(command -v ${stdenv.cc.targetPrefix}pkg-config)" "$TMPDIR/pkg-config-bin/pkg-config"
+    export PATH="$TMPDIR/pkg-config-bin:$PATH"
+  '';
+
   strictDeps = true;
   enableParallelBuilding = true;
   doCheck = false;
